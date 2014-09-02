@@ -8,7 +8,9 @@ Recently, I needed a set of functions to perform tweening in C++, and I wanted i
 For those who you who haven't heard the term *tweening*; It's just means interpolating values (usually positions, colors and
 other things connected to visual objects) with the goal of facilitating smooth movement and transitions.
 
-So, just like TweenLite, I would like to be able to start tweening a set of values with a simple one-line expression. In TweenLite/javascript this looks something like;
+So, just like TweenLite, I would like to be able to start tweening a set of values with a simple one-line expression. 
+
+Let's begin with showing you how a simple tween looks like in *javascript*. This is from the TweenLite introduction page:
 
 ```javascript
 var demo = { score:0 }
@@ -21,12 +23,13 @@ function showScore() {
 }
 ```
 
-After experimenting a bit with initializer lists and enums, I decided the best way would be by method chaining. In my tween system, the C++ code corresponding to the above javascript code looks like this;
+After experimenting a bit with initializer lists and enums, I decided the best way would be by *method chaining*.
+In my tween system, the C++ code corresponding to the above javascript code looks like this;
 
 ```C++
 struct { int score = 0; } demo;
 
-//C++11 lambda as local function if you don't recognize the syntax :)
+// C++11 lambda as local function if you don't recognize the syntax :)
 auto showScore = [&]() {
 	scoreDisplay.setText(to_string(demo.score));
 };
@@ -47,15 +50,22 @@ Tween& make_tween();
 It returns a *Tween* reference, as does all the other methods we will use, since it's the basic principle of method chaining.
 The only difference is that only `make_tween()` actually creates a Tween object, the other methods just return a reference to *this*.
 
-And now for the `to()` method. It needs to be a template method since we want to be able to tween shorts, ints, floats... and also compound types (more on that later);
+`make_tween()` also adds the Tween to a static (global) list. For tweening to actually occur, we must somewehere in our code call
+the static method `Tween::updateTweens()` which increases the internal time and interpolates all currently active tweens.
+
+OK, so now for the `to()` method. It needs to be a *template* method since we want to be able to tween *shorts*, *ints*, *floats*...
+and also more complex types (more on that later);
 
 ```C++
 template <typename T> Tween& to(T &target, T value);
 ```
 
+Simple enough. But how is it implemented?
+
 #### Type Erasure
 
-But this method needs to somehow save this data in our *Tween* object despite dealing with a generic type. 
+When we add another value for tweening, we need to somehow save this data in our non generic *Tween* object despite dealing with
+a generic type. 
 
 This is normally done through *type erasure*. We need to "erase" the type by hiding it in a *derived class*,
 and then storing only a reference to the *base class* that does not reference the type. This leads us to
@@ -81,13 +91,14 @@ public:
 
 };
 ```
-And our Tween class should then contain a list of all our TweenValues, which our `to()` method
+And our *Tween* class then needs to contain a list of all our *TweenValues*, which our `to()` method
 should add to:
 
 ```C++
 class Tween {
 public:
 	template <typename T> Tween& to(T &target, T value) {
+		// C++11 code again... just read up on it if you don't know what it does :)
 		tweenValues.emplace_back(std::make_shared<TweenValue<T>>(target, value);
 		return *this;
 	}
@@ -97,8 +108,8 @@ private:
 ```
 
 Now, for each value we are interpolating, we keep one `shared_ptr` to a `TweenValueBase` in our list, and we call `set()` with a
-value between *0* and *1*.
-
+value between *0* and *1*. *set* is a virtual method, and so the method of the derived class will be called instead, which handles
+the specific type of our value.
 
 ```C++
 // Update all values in this tween
@@ -112,12 +123,12 @@ This is all a bit simplified of course. In reality we don't only do linear inter
 
 #### Compound types
 
-So what about compound types?
+So what about compound types? Say we want to tween an XY position or a vector of Colors?
 
-Easy, we will assume compound types are implement the `operator[]` operator as well as a `size()` method,
-and treat them like an array.
+Easy, we will assume compound types all implement the `operator[]` operator as well as a `size()` method,
+and treat them like arrays.
 
-The only tricky part then is to define a method template for this. Luckily, STL provides us with some meta templates to simplify this:
+The only tricky part then is to define a method template for this. Luckily, *STL* provides us with some meta templates to simplify this:
 
 ```C++
 template <typename T, class = typename std::enable_if<std::is_compound<T>::value>::type>
@@ -132,11 +143,14 @@ Tween& to(T &target, T value) {
 That bit of prototype magic just uses `enable_if<>` and `is_compound<>` to tell the compiler that this method
 should *not* be considered unless the type *T* is not a fundamental type.
 
-It is implemented using a simple for loop that calls our earlier `to()` method for each value in the compound type.
+The method then uses a simple for-loop that calls our earlier `to()` method for each value in the compound type.
+
+This will be done recursively until we happen upon fundamental types, so we can in theory tween arbitrarily complex types,
+as long, as they all consist of fundamental types, or types that implement `[]` indexing and `size()`.
 
 #### Colors
 
-Let's assume we want to be able to tween colors. We need a *Color* class that will work with our compound `to()` method.
+To show this in action let's assume we want to be able to tween colors. We need a *Color* class that will work with our compound `to()` method.
 
 Here is the full implementation:
 
@@ -154,10 +168,10 @@ public:
 	}
 
 	operator uint32_t() {
-		auto r0 = utils::clamp(r);
-		auto g0 = utils::clamp(g);
-		auto b0 = utils::clamp(b);
-		auto a0 = utils::clamp(a);
+		auto r0 = clamp(r);
+		auto g0 = clamp(g);
+		auto b0 = clamp(b);
+		auto a0 = clamp(a);
 		uint32_t c = ((int)(a0*255)<<24) | ((int)(r0*255)<<16) | ((int)(g0*255)<<8) | (int)(b0*255);
 		return c;
 	}
@@ -166,6 +180,7 @@ public:
 	constexpr int size() const { return 4; }
 
 private:
+	// We use a union so we can refer to color components both by index and by name
 	union {
 		float data[4];
 		struct {
@@ -184,7 +199,6 @@ Color color(0xff00ff);
 make_tween().to(color, 0x008800).seconds(1.0);
 ```
 
-How does this work? Well our trusty `to()` method will be called with `T = Color`, and so the second argument must be converted to a Color. Our `Color(uint32_t)` constructor takes care of that.
+How does this work? Well our trusty `to()` method will be called with `T = Color`, and so the second argument must be converted to a *Color*. Our `Color(uint32_t)` constructor takes care of that.
 
-`to()` will then call it's non compound version 4 times, once for each color component, and that's all there is to it!
-
+`to()` will then call its non compound version 4 times, once for each color component, and that's all there is to it!
