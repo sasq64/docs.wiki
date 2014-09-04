@@ -35,22 +35,22 @@ auto showScore = [&]() {
 	scoreDisplay.setText(to_string(demo.score));
 };
 
-make_tween().to(demo.score, 100).seconds(20).onUpdate(showScore);
+Tween::create().to(demo.score, 100).seconds(20).onUpdate(showScore);
 ```
 
 #### Implementation
 
 So how is this implemented? Especially the `to()` function may be interesting, since it needs to handle all kinds of tweenable types.
 
-But let's start with `make_tween()`. It simply looks like this:
+But let's start with `Tween::create()`. The prototype simply looks like this:
 
 ```C++
-Tween& make_tween();
+static Tween& Tween::create();
 ```
 
-It is a global function that creates and returns a *Tween* reference. This allows us to use method chaining to configure the created Tween, as long as all the methods used returns a reference to `this`.
+It is a static method that creates and returns a *Tween* reference. This allows us to use method chaining to configure the created Tween, as long as all the methods used returns a reference to `this`.
 
-`make_tween()` also adds the Tween to a static (global) list. For tweening to actually occur, we must somewhere in our code call the static method `Tween::updateTweens()` which increases the internal time and interpolates all currently active tweens.
+`Tween::create()` also adds the Tween to a static list. For tweening to actually occur, we must somewhere in our code call the static method `Tween::updateTweens()` which increases the internal time and interpolates all currently active tweens.
 
 OK, so now for the `to()` method. It needs to be a *template* method since we want to be able to tween *shorts*, *ints*, *floats*...
 and also more complex types (more on that later);
@@ -69,13 +69,12 @@ and then storing only a reference to the *base class* that does not reference th
 introduce the following two classes:
 
 ```C++
-class TweenValueBase {
+struct TweenValueBase {
 	virtual void set(double v) = 0;
 };
 
 
-template <typename T> class TweenValue : public TweenValueBase {
-public:
+template <typename T> struct TweenValue : public TweenValueBase {
 	TweenValue(T &target, T value) : startValue(target), delta(value - target), target(&target) {}
 
 	T startValue;
@@ -193,7 +192,7 @@ Equipped with this baby, we can do this for instance:
 ```C++
 Color color(0xff00ff); 
 
-make_tween().to(color, 0x008800).seconds(1.0);
+Tween::create().to(color, 0x008800).seconds(1.0);
 ```
 
 How does this work? Well our trusty `to()` method will be called with `T = Color`, and so the second argument must be converted to a *Color*. Our `Color(uint32_t)` constructor takes care of that.
