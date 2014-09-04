@@ -48,19 +48,15 @@ But let's start with `make_tween()`. It simply looks like this:
 Tween& make_tween();
 ```
 
-It returns a *Tween* reference, as does all the other methods we will use, since it's the basic principle of method chaining.
-The only difference is that only `make_tween()` actually creates a Tween object, the other methods just return a reference to *this*.
+It is a global function that creates and returns a *Tween* reference. This allows us to use method chaining to configure the created Tween, as long as all the methods used returns a reference to `this`.
 
-`make_tween()` also adds the Tween to a static (global) list. For tweening to actually occur, we must somewehere in our code call
-the static method `Tween::updateTweens()` which increases the internal time and interpolates all currently active tweens.
+`make_tween()` also adds the Tween to a static (global) list. For tweening to actually occur, we must somewhere in our code call the static method `Tween::updateTweens()` which increases the internal time and interpolates all currently active tweens.
 
 OK, so now for the `to()` method. It needs to be a *template* method since we want to be able to tween *shorts*, *ints*, *floats*...
 and also more complex types (more on that later);
-
 ```C++
 template <typename T> Tween& to(T &target, T value);
 ```
-
 Simple enough. But how is it implemented?
 
 #### Type Erasure
