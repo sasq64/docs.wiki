@@ -1,5 +1,6 @@
 This is a pattern I use when registering callbacks. A `shared_ptr` with a custom deleter is used.
 When `Holder` is destroyed, the callback is removed from the `callbacks` vector.
+I also store the callbacks as copy constructed pointers, so I can remove them by value.
 
 ```C++
 class SomeClass {
