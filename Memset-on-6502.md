@@ -2,20 +2,22 @@ memset(target, value, count)
 
 If `target` can be anywhere ; 5 + 2 + 3 ~ at least 10 cycles per byte
 
-Ie inner loop takes at least 10 cycles, outer loop still uses self modified code.
+Ie inner loop takes at least 10 cycles, and still needs self modified code.
 
 ```
+; Length in X & Y
+; Store target adress at LOOP+1
 ...
 LOOP:
 STA target,X
-INX
-Bxx LOOP
-INC LOOP+x
-LDA ..
-Bxx LOOP
+DEC
+BNE LOOP
+INC LOOP+2
+DEY
+BNE LOOP
 ```
 
-If `target` is constant -- ~ 4 cycles per byte
+If `target` is constant -- 4 cycles per byte
 
 ```
 ; Store 'RTS' opcode at fill + count*3
@@ -29,10 +31,10 @@ STA target+2
 If `target` can be located on STACK -- 3 cycles per byte
 
 ```
-PXA
-PXA
-PXA
-PXA
+PHA
+PHA
+PHA
+PHA
 ...
 ```
 
