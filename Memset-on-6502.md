@@ -1,7 +1,8 @@
-memset(target, value, count)
+Take something simple as implementing memset:
 
-If `target` can be anywhere ; 5 + 2 + 3 ~ at least 10 cycles per byte
+`memset(target, value, count)`
 
+If `target` can be anywhere we need 5 + 2 + 3 ~ at least 10 cycles per byte
 Ie inner loop takes at least 10 cycles, and still needs self modified code.
 
 ```
@@ -10,7 +11,7 @@ Ie inner loop takes at least 10 cycles, and still needs self modified code.
 ...
 LOOP:
 STA target,X
-DEC
+DEX
 BNE LOOP
 INC LOOP+2
 DEY
