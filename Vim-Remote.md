@@ -19,7 +19,7 @@ To use this feature with iTerms smart click, I first set up the alias;
 
 And configured _Semantic History_ in Iterm as:
 
-_[Run command...]_ `/usr/local/bin/vim --remote "\1"`
+**[Run command...]** `/usr/local/bin/vim --remote "\1"`
 
 ...and now I can Command-click filenames in errors to open them in my running Vim session.
 
