@@ -9,8 +9,13 @@ SWEDEN<br>
 jonas.minnberg@gmail.com<br>
 +46 (0) 702 262939<br>
 
-## Industry Related Experience
-* Have been working for *King* the last 3 years, on several games, including *Bubble Saga* and lately in the “Growth” team, doing C++ development for *Candy Crush Saga*.
+## TL;DR
+
+Have been programming since 1985 (professionally since 1992), mainly in C & C++ but also C#, Java, Assembler and D. Enjoys software design from machine code level up to build systems and testing.
+
+* Have been working at *Unity Technologies* for the last 3-4 years, on the Android/Mobile team.
+
+* Worked at *King* for ~3 years, on several games, including *Bubble Saga* and at the end in the “Growth” team, doing C++ development for *Candy Crush Saga*.
 
 * Started and ran a company, *Swimsuit Boys* for 4 years, where I designed and implemented a virtual machine and server for platform independent multiplayer gaming on pre-smartphone mobiles.
 
@@ -18,25 +23,18 @@ jonas.minnberg@gmail.com<br>
 
 * Worked at *Digital Illusions* as a Render programmer on *Battlefield 2*, working on things like realtime water and the lightmap renderer.
 
-* Worked 1.5 years for *Amuze* on *Headhunter*, a major Dreamcast and PS2 title published by *Sega Europe*. Main tasks included porting Headhunter to PS2 and writing the multiplayer/network portion for the Dreamcast-version.
-
-* Subsequently, I worked again over 1 year for *Amuze V2* on the follow-up - *Headhunter: Redemption* for PS2.
-
-* Worked 5 months for *Reflections Interactive* in Newcastle, England as a render programmer for the PS2 version of *Driver 3*.
-
-* Have been programming since 1985 (professionally since 1992), mainly in C & C++ (PC) and Assembler (8/16-bit).
-
-
-## Main Competence
-* Low and High-level programming in C/C++ and assembler.
-* 3D & 2D Graphics Programming.
-* Realtime Network Programming.
-
-
+* Worked ~3.5 years  for *Amuze* on *Headhunter*, a major Dreamcast and PS2 title published by *Sega Europe*. Main tasks included porting Headhunter to PS2 and writing the multiplayer/network portion for the Dreamcast-version.
 
 ## Professional Experience
 
-### King (2010-)
+### Unity Technologies (2014-)
+**Main Tasks**
+* Application development in C#/C++ and Java
+* Android Bug fixing
+
+Wrote *Fastzip*, A very fast zip packer/unpacker that could also sign Android APKs on the fly; https://github.com/sasq64/fastzip
+
+### King (2010-2013)
 
 **Main Tasks**
 * Flash & C++ games programming
@@ -49,7 +47,11 @@ Design, implementation and documentation of a technology named Swimmer, a Virtua
 
 Swimsuit Boys was a company I started together with a few old colleagues, to develop a technology I had started on my spare time; A thin client application with a fast virtual machine, and a server infrastructure that could send down code and data to connected clients.
 
-The old specification can be found here:
+An old screencast I did about how it worked;
+
+[![YOUTUBE LINK](http://img.youtube.com/vi/BUiDj2fTOBE/0.jpg)](https://www.youtube.com/watch?v=BUiDj2fTOBE)
+
+The old specification can be found here;
 https://drive.google.com/file/d/0BxReCPuJN0v5WXZLTzYxaXM4QUdHeXJPSWgzOVFYN2hZcG1n/
 
 ### Sightline Vision (Nov 2005 - Nov 2006)
@@ -112,9 +114,3 @@ I worked on their WAP-portal, writing java server pages for spray mail and such.
 * Low-level (Assembler, Pascal, C) communication and measurement programming
 
 Webray was a company that developed software and sold measure-instruments to the paper industry. My work mainly involved writing communication-software that parsed measurement data and made them available to windows-clients, but I also wrote a lot of low-level code to actually perform the measuring - both in x86 assembler and stranger languages like Forth (!) and PLC (Programmable Logic Circuits) assembler. The job also involved a lot of on-site programming and support which could be exiting at times, especially since a programming error could cut the paper and stop the machine which usually cost the paper company around $10000 - $15000 per hour.
-
-### Obsession Development (1994-)
-**Main Tasks**
-* Game Assembler & C programming for Amiga
-
-Obsession Development was a small company that  me and some computer interested friends started to try and make games for the Amiga. Since we all had other jobs or studied, we met at evenings or weekends and came up with game ideas and started working on several projects, some that got pretty far. During this period I wrote a Wolfenstein (Doom) engine in assembler and a graphics-library for the Amiga, which was quite capable (A demo of which is downloadable from Aminet at http://www.aminet.net/pub/aminet/gfx/misc/ODSys-demo.lha).
